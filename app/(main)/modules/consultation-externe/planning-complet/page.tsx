@@ -371,16 +371,18 @@ export default function PlanningCompletPage() {
       const usableWidth = doc.internal.pageSize.getWidth() - marginX * 2;
       const dayColWidth = usableWidth * 0.12;
 
-      chunks.forEach((chunk, chunkIndex) => {
+      const { dessinerEnteteOfficiel } = await import('@/lib/enteteOfficielPdf');
+      for (const [chunkIndex, chunk] of chunks.entries()) {
         if (chunkIndex > 0) doc.addPage();
 
+        const y0 = await dessinerEnteteOfficiel(doc, { margeX: marginX, haut: 8 });
         doc.setFontSize(12);
-        doc.text('Planning — Vue par service', marginX, 12);
+        doc.text('Planning — Vue par service', marginX, y0);
         doc.setFontSize(9);
         doc.text(
           chunks.length > 1 ? `${serviceGridPeriodLabel} — page ${chunkIndex + 1}/${chunks.length}` : serviceGridPeriodLabel,
           marginX,
-          18
+          y0 + 6
         );
 
         // En-têtes de service pour ce groupe : les médecins consécutifs d'un
@@ -438,7 +440,7 @@ export default function PlanningCompletPage() {
           dataColWidth >= 70 ? 12 : dataColWidth >= 55 ? 11 : dataColWidth >= 40 ? 10 : 9;
 
         autoTable(doc, {
-          startY: 22,
+          startY: y0 + 10,
           margin: { left: marginX, right: marginX },
           tableWidth: usableWidth,
           head: [head1, head2],
@@ -458,7 +460,7 @@ export default function PlanningCompletPage() {
             data.cell.styles.textColor = anyUnavailable ? [231, 76, 60] : [46, 204, 113];
           },
         });
-      });
+      }
 
       doc.save(`planning-service_${dayStrs[0]}_au_${dayStrs[dayStrs.length - 1]}.pdf`);
     } catch (error) {
