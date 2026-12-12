@@ -3,6 +3,7 @@
 import React from "react";
 import { User, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ApercuFichier, estFichierJoint } from "./ApercuFichier";
 
 /**
  * Rendu générique et lecture seule de données structurées (observations,
@@ -184,6 +185,8 @@ export function parseJsonOrPlain(raw: string | null | undefined, fallbackKey: st
 export function renderValue(value: unknown, depth = 0): React.ReactNode {
   const cleaned = depth === 0 ? prune(value) : value;
   if (cleaned === null || cleaned === undefined || cleaned === "") return null;
+
+  if (estFichierJoint(cleaned)) return <ApercuFichier url={cleaned.trim()} />;
 
   if (typeof cleaned !== "object") {
     return <span className="whitespace-pre-wrap break-words">{formatScalar(cleaned as string | number | boolean)}</span>;
