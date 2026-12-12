@@ -502,3 +502,33 @@
   outline: 3px solid rgba(244, 63, 94, 0.22) !important;
   outline-offset: 2px;
 }
+
+/* Téléphone (12/12/2026) : le menu des prescriptions passe au-dessus du
+ * formulaire, en bandeau défilant horizontalement, au lieu d'écraser la
+ * colonne du formulaire sur le côté. */
+@media (max-width: 767px) {
+	.psx {
+		flex-direction: column;
+	}
+	.psx > div:first-child {
+		width: 100%;
+		align-self: auto;
+	}
+	.psx .psx-menu {
+		position: static;
+		max-height: none;
+		overflow-x: auto;
+		overflow-y: hidden;
+	}
+	.psx .psx-menu ul {
+		flex-direction: row;
+		flex-wrap: nowrap;
+	}
+	.psx .psx-menu ul button {
+		white-space: nowrap;
+	}
+	.psx .psx-content {
+		width: 100%;
+		min-height: 0;
+	}
+}

@@ -45,7 +45,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         <button
           type="button"
           onClick={onMenuClick}
-          className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-gray-200 text-gray-600 hover:text-gray-900 hover:border-gray-300 transition-colors"
+          className="md:hidden inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-lg border border-gray-200 text-gray-600 hover:text-gray-900 hover:border-gray-300 transition-colors"
           aria-label="Ouvrir la navigation"
         >
           <Menu className="w-5 h-5" />
@@ -68,7 +68,7 @@ export function Header({ onMenuClick }: HeaderProps) {
       </div>
 
       {/* Right: Notification & Profile */}
-      <div className="flex items-center gap-4 sm:gap-5 lg:gap-10 pr-0 sm:pr-2">
+      <div className="flex min-w-0 items-center gap-3 sm:gap-5 lg:gap-10 pr-0 sm:pr-2">
         {/* Notification Bell */}
         <PastilleAutresServices />
         <div className="relative">
@@ -96,7 +96,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         {/* Profile Section */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div className="flex flex-col text-right min-w-0">
-            <span className="text-[12px] sm:text-[12.5px] lg:text-[13px] font-extrabold text-gray-900 leading-tight truncate max-w-[140px] sm:max-w-[180px] lg:max-w-none">
+            <span className="text-[12px] sm:text-[12.5px] lg:text-[13px] font-extrabold text-gray-900 leading-tight truncate max-w-[90px] sm:max-w-[180px] lg:max-w-none">
               {doctorName}
             </span>
             <span className="hidden sm:block text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-tight mt-0.5 truncate">

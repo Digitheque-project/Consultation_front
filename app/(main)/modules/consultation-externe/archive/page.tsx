@@ -108,7 +108,7 @@ export default function ArchivePage() {
             </span>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[720px] text-sm">
               <thead className="bg-slate-50 text-left text-gray-500">
                 <tr>
                   <th className="px-4 py-3 font-semibold text-[12px] whitespace-nowrap">Dernière visite</th>

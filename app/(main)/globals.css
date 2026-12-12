@@ -517,3 +517,13 @@ input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus, 
     transform: none;
   }
 }
+
+/* Téléphone (12/12/2026) : les formulaires de prescription posent en style
+ * en ligne une grille « formulaire + colonne de 300 px ». Sur un petit écran,
+ * la colonne de droite sortait de l'écran : on empile les deux. */
+@media (max-width: 767px) {
+  [style*="grid-template-columns:1fr 300px"],
+  [style*="grid-template-columns: 1fr 300px"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

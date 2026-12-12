@@ -509,11 +509,11 @@ export default function ConsultationExternePage() {
               <div className="h-px bg-slate-100" />
 
               {/* Ligne 2 : statut, type de visite, plage de dates */}
-              <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <select
                   value={statusFilter}
                   onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
-                  className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-[12px] font-semibold text-slate-600 transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005b82]/30"
+                  className="h-9 min-w-[140px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-[12px] font-semibold text-slate-600 transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005b82]/30"
                 >
                   <option value="TOUS">Tous les statuts</option>
                   <option value="EN ATTENTE">En attente</option>
@@ -523,7 +523,7 @@ export default function ConsultationExternePage() {
                 <select
                   value={visitTypeFilter}
                   onChange={(event) => setVisitTypeFilter(event.target.value as typeof visitTypeFilter)}
-                  className="h-9 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-[12px] font-semibold text-slate-600 transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005b82]/30"
+                  className="h-9 min-w-[140px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-[12px] font-semibold text-slate-600 transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#005b82]/30"
                 >
                   <option value="TOUS">Tous les types</option>
                   <option value="INITIALE">Consultation initiale</option>
@@ -531,7 +531,7 @@ export default function ConsultationExternePage() {
                 </select>
 
                 <div className={cn(
-                  "flex h-9 min-w-0 flex-[2] items-center gap-1.5 rounded-xl border px-2.5 transition-colors",
+                  "flex h-9 min-w-[260px] flex-[2] items-center gap-1.5 rounded-xl border px-2.5 transition-colors",
                   hasDateRange ? "border-[#005b82]/40 bg-[#CFE9EF]" : "border-slate-200 bg-slate-50"
                 )}>
                   <CalendarRange className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -587,7 +587,7 @@ export default function ConsultationExternePage() {
                   <CardContent className="p-0">
 
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm table-fixed">
+                      <table className="w-full min-w-[860px] text-sm table-fixed">
                         <thead className="bg-slate-50 text-left text-gray-500">
                           <tr>
                             <th className="px-1.5 py-2.5 font-semibold whitespace-nowrap text-[11px] w-[9%]">Date & heure</th>

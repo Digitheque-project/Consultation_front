@@ -126,6 +126,10 @@ const ADMIN_KEYS = new Set([
   "episodeid",
 ]);
 
+// Clés techniques des formulaires (« label », « libre », « kind »…) : leur
+// valeur se suffit, le nom du champ n'a aucun sens pour le lecteur (12/12/2026).
+const CLES_SANS_TITRE = new Set(["label", "libelle", "libre", "kind", "value", "valeur", "text", "texte"]);
+
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
 
 function formatScalar(value: string | number | boolean): string {
@@ -216,7 +220,9 @@ export function renderValue(value: unknown, depth = 0): React.ReactNode {
         const isBlock = typeof v === "object" && v !== null;
         return (
           <div key={key} className={isBlock && depth === 0 ? "sm:col-span-2" : undefined}>
-            <dt className="break-words text-[11px] font-bold leading-snug text-slate-500">{formatKey(key)}</dt>
+            {CLES_SANS_TITRE.has(key.toLowerCase()) ? null : (
+              <dt className="break-words text-[11px] font-bold leading-snug text-slate-500">{formatKey(key)}</dt>
+            )}
             <dd className="mt-1 break-words text-[13.5px] leading-6 text-slate-800">{rendered}</dd>
           </div>
         );

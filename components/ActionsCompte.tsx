@@ -256,7 +256,11 @@ export function PastilleAutresServices() {
         cursor: "pointer",
       }}
     >
-      {nombre > 99 ? "99+" : nombre} autre{nombre > 1 ? "s" : ""} service{nombre > 1 ? "s" : ""}
+      {/* Téléphone : forme courte, sinon la pastille recouvre le bouton du menu (12/12/2026). */}
+      <span className="sm:hidden">Autres : {nombre > 99 ? "99+" : nombre}</span>
+      <span className="hidden sm:inline">
+        {nombre > 99 ? "99+" : nombre} autre{nombre > 1 ? "s" : ""} service{nombre > 1 ? "s" : ""}
+      </span>
     </button>
   );
 }
