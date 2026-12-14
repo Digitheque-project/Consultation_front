@@ -14,6 +14,7 @@ import {
 import { Patient, Prescripteur, Medicament } from "./types";
 import { getFrequenceText, getDureeText, formatAriary } from "./utils";
 import { scrollPrescriptionContentToTop } from "@/features/prescription/lib/scrollUtils";
+import { NumberInput } from "@/components/ui/NumberInput";
 
 interface Props {
   patient: Patient;
@@ -597,7 +598,7 @@ export default function OrdonnanceTab({
                           <span style={{ fontSize: 11, color: "var(--txt3)" }}>
                             Qté:
                           </span>
-                          <input
+                          <NumberInput
                             type="number"
                             min={0}
                             value={m.ordonnanceQuantite}
@@ -781,7 +782,7 @@ export default function OrdonnanceTab({
                             >
                               Qté:
                             </span>
-                            <input
+                            <NumberInput
                               type="number"
                               min={0}
                               value={m.ordonnanceQuantite}

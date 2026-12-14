@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { creerPrescriptionSurveillance } from '@/lib/prescription-api';
+import { NumberInput } from "@/components/ui/NumberInput";
 
 type Urgence = "n" | "u" | "tu";
 const urgenceClasses: Record<Urgence, string> = { n: "un", u: "uu", tu: "utu" };
@@ -87,10 +88,10 @@ export default function SurveillanceForm({ patient, prescripteur, onAddToCart }:
                 </select>
               </div>
               {(frequenceType === "HEURES" || frequenceType === "PAR_JOUR") && (
-                <div><label className="lbl">Valeur <span className="req">*</span></label><input type="number" min={1} value={frequenceValeur || ''} onChange={e => setFrequenceValeur(parseInt(e.target.value) || 0)} placeholder={frequenceType === "HEURES" ? "Ex : 8h" : "Ex : 3x"} /></div>
+                <div><label className="lbl">Valeur <span className="req">*</span></label><NumberInput type="number" min={1} value={frequenceValeur || ''} onChange={e => setFrequenceValeur(parseInt(e.target.value) || 0)} placeholder={frequenceType === "HEURES" ? "Ex : 8h" : "Ex : 3x"} /></div>
               )}
             </div>
-            <div className="mb12"><label className="lbl">Durée (jours) <span className="req">*</span></label><input type="number" min={1} value={dureeJours || ''} onChange={e => setDureeJours(parseInt(e.target.value) || 0)} placeholder="Ex : 7" /></div>
+            <div className="mb12"><label className="lbl">Durée (jours) <span className="req">*</span></label><NumberInput type="number" min={1} value={dureeJours || ''} onChange={e => setDureeJours(parseInt(e.target.value) || 0)} placeholder="Ex : 7" /></div>
             <label className="lbl">Valeurs cibles / Seuils d&apos;alerte</label>
             <input type="text" value={seuil} onChange={e => setSeuil(e.target.value)} placeholder="Ex : TA > 160/90 → alerter médecin..." />
             <button

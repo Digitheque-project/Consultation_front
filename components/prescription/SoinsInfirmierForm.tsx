@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { creerPrescriptionSoinsInfirmier, fetchServicesList } from '@/lib/prescription-api';
+import { NumberInput } from "@/components/ui/NumberInput";
 
 type Urgence = "n" | "u" | "tu";
 const urgenceClasses: Record<Urgence, string> = { n: "un", u: "uu", tu: "utu" };
@@ -101,7 +102,7 @@ export default function SoinsInfirmierForm({ patient, prescripteur, onAddToCart 
             <div className="mb12"><label className="lbl">Description <span className="req">*</span></label><textarea rows={2} value={description} onChange={e => setDescription(e.target.value)} placeholder="Ex : Pansement plaie chirurgicale bras droit..." /></div>
             {showFrequence && (
               <div className="g2 mb12">
-                <div><label className="lbl">Durée (jours)</label><input type="number" min={1} value={dureeJours || ''} onChange={e => setDureeJours(parseInt(e.target.value) || 0)} placeholder="Ex : 7" /></div>
+                <div><label className="lbl">Durée (jours)</label><NumberInput type="number" min={1} value={dureeJours || ''} onChange={e => setDureeJours(parseInt(e.target.value) || 0)} placeholder="Ex : 7" /></div>
                 <div><label className="lbl">Fréquence</label>
                   <select value={frequenceType} onChange={e => setFrequenceType(e.target.value)}>
                     <option value="">— Choisir —</option>
@@ -114,7 +115,7 @@ export default function SoinsInfirmierForm({ patient, prescripteur, onAddToCart 
               </div>
             )}
             {showFrequence && (frequenceType === 'HEURES' || frequenceType === 'PAR_JOUR') && (
-              <div className="mb12"><label className="lbl">Valeur</label><input type="number" min={1} value={frequenceValeur || ''} onChange={e => setFrequenceValeur(parseInt(e.target.value) || 0)} placeholder={frequenceType === 'HEURES' ? 'Ex : 6' : 'Ex : 3'} /></div>
+              <div className="mb12"><label className="lbl">Valeur</label><NumberInput type="number" min={1} value={frequenceValeur || ''} onChange={e => setFrequenceValeur(parseInt(e.target.value) || 0)} placeholder={frequenceType === 'HEURES' ? 'Ex : 6' : 'Ex : 3'} /></div>
             )}
             <label className="lbl">Instructions</label>
             <input type="text" value={instructions} onChange={e => setInstructions(e.target.value)} placeholder="Ex : Avant repas du matin..." />

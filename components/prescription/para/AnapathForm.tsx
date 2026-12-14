@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { creerPrescriptionAnapath } from "@/lib/prescription-api";
+import { NumberInput } from "@/components/ui/NumberInput";
 
 type Urgence = "n" | "u" | "tu";
 type AnaTab = "fcv" | "cyto" | "liq" | "bio" | "pos" | "poc" | "ext";
@@ -250,7 +251,7 @@ export default function AnapathForm({ patient, prescripteur, onAddToCart }: Prop
             </div>
             <div className="mb12"><label className="lbl">Nature du liquide <span className="req">*</span></label><div className="g2">{["Ascite", "Pleural", "Urinaire", "Crachat", "LCR", "Autre"].map(v => <label key={v} className="rc"><input type="radio" name="liq-nat" checked={liqNat === v} onChange={() => setLiqNat(v)} style={{ accentColor: "var(--navy)" }} /><span>{v}</span></label>)}</div></div>
             {liqNat === "Autre" && <div className="mb12"><label className="lbl">Préciser la nature du liquide <span className="req">*</span></label><input type="text" value={liqNatAutre} onChange={e => setLiqNatAutre(e.target.value)} placeholder="Nature du liquide..." /></div>}
-            <div className="mb12"><label className="lbl">Volume prélevé (ml) <span className="req">*</span></label><input type="number" min={0.1} step={0.5} value={liqVolume} onChange={e => setLiqVolume(e.target.value)} placeholder="Ex : 5, 20, 50..." /></div>
+            <div className="mb12"><label className="lbl">Volume prélevé (ml) <span className="req">*</span></label><NumberInput type="number" min={0.1} step={0.5} value={liqVolume} onChange={e => setLiqVolume(e.target.value)} placeholder="Ex : 5, 20, 50..." /></div>
             <label className="lbl">Note complémentaire <span className="req">*</span></label>
             <textarea rows={3} value={liqNotes} onChange={e => setLiqNotes(e.target.value)} placeholder="Symptômes, antécédents, aspect macroscopique..." />
           </div>

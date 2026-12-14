@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { PharmacieArticle } from '@/lib/prescription-api';
 import { MedicamentAutocomplete } from '@/components/prescription/medicament-autocomplete';
+import { NumberInput } from "@/components/ui/NumberInput";
 
 const QUANTITE_TYPES = ['COMPRIME', 'GELULE', 'CACHET', 'ML', 'G', 'MG', 'GOUTTE', 'FLACON', 'SACHET', 'AMPOULE', 'SERINGUE', 'PATCH', 'SUPPOSITOIRE', 'POMMADE_TUBE', 'SPRAY', 'INHALATEUR'];
 const VOIES = ['Orale (per os)', 'Intraveineuse (IV)', 'Intramusculaire (IM)', 'Sous-cutanée (SC)', 'Rectale', 'Topique / locale', 'Inhalation', 'Sublinguale'];
@@ -90,7 +91,7 @@ export default function MedicamentBuilder({ medicaments, onChange, chuId }: Prop
           </div>
           <div className="g2 mb12">
             <div><label className="lbl">Dose <span className="req">*</span></label><input type="text" value={dose} onChange={e => setDose(e.target.value)} placeholder="Ex : 500mg" /></div>
-            <div><label className="lbl">Quantité</label><input type="number" min={1} value={quantite} onChange={e => setQuantite(Math.max(1, parseInt(e.target.value) || 1))} /></div>
+            <div><label className="lbl">Quantité</label><NumberInput type="number" min={1} value={quantite} onChange={e => setQuantite(Math.max(1, parseInt(e.target.value) || 1))} /></div>
           </div>
           <div className="g2 mb12">
             <div><label className="lbl">Type</label><select value={quantiteType} onChange={e => setQuantiteType(e.target.value)}>{QUANTITE_TYPES.map(t => <option key={t} value={t}>{t}</option>)}</select></div>
@@ -106,10 +107,10 @@ export default function MedicamentBuilder({ medicaments, onChange, chuId }: Prop
                 <option value="CONTINU">En continu</option>
               </select>
             </div>
-            <div><label className="lbl">Durée (jours) <span className="req">*</span></label><input type="number" min={1} value={dureeJours || ''} onChange={e => setDureeJours(parseInt(e.target.value) || 0)} placeholder="Ex : 7" /></div>
+            <div><label className="lbl">Durée (jours) <span className="req">*</span></label><NumberInput type="number" min={1} value={dureeJours || ''} onChange={e => setDureeJours(parseInt(e.target.value) || 0)} placeholder="Ex : 7" /></div>
           </div>
           {(frequenceType === 'HEURES' || frequenceType === 'PAR_JOUR') && (
-            <div className="mb12"><label className="lbl">Valeur <span className="req">*</span></label><input type="number" min={1} value={frequenceValeur || ''} onChange={e => setFrequenceValeur(parseInt(e.target.value) || 0)} placeholder={frequenceType === 'HEURES' ? 'Ex : 8h' : 'Ex : 3x'} /></div>
+            <div className="mb12"><label className="lbl">Valeur <span className="req">*</span></label><NumberInput type="number" min={1} value={frequenceValeur || ''} onChange={e => setFrequenceValeur(parseInt(e.target.value) || 0)} placeholder={frequenceType === 'HEURES' ? 'Ex : 8h' : 'Ex : 3x'} /></div>
           )}
           <div className="mb12"><label className="lbl">Instructions</label><input type="text" value={instructions} onChange={e => setInstructions(e.target.value)} placeholder="Ex : à prendre après les repas..." /></div>
           <label className="lbl">Remarques</label>

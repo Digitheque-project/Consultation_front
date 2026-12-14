@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { NumberInput } from "@/components/ui/NumberInput";
 
 const TYPE_OPTIONS = [
   { value: 'regime', label: 'Régime alimentaire' },
@@ -70,11 +71,11 @@ export default function NonMedicamentBuilder({ items, onChange }: Props) {
                   <option value="CONTINU">En continu</option>
                 </select>
               </div>
-              <div><label className="lbl">Durée (jours) <span className="req">*</span></label><input type="number" min={1} value={dureeJours || ''} onChange={e => setDureeJours(parseInt(e.target.value) || 0)} placeholder="Ex : 7" /></div>
+              <div><label className="lbl">Durée (jours) <span className="req">*</span></label><NumberInput type="number" min={1} value={dureeJours || ''} onChange={e => setDureeJours(parseInt(e.target.value) || 0)} placeholder="Ex : 7" /></div>
             </div>
           )}
           {showFrequence && (frequenceType === 'HEURES' || frequenceType === 'PAR_JOUR') && (
-            <div className="mb12"><label className="lbl">Valeur <span className="req">*</span></label><input type="number" min={1} value={frequenceValeur || ''} onChange={e => setFrequenceValeur(parseInt(e.target.value) || 0)} placeholder={frequenceType === 'HEURES' ? 'Ex : 8h' : 'Ex : 3x'} /></div>
+            <div className="mb12"><label className="lbl">Valeur <span className="req">*</span></label><NumberInput type="number" min={1} value={frequenceValeur || ''} onChange={e => setFrequenceValeur(parseInt(e.target.value) || 0)} placeholder={frequenceType === 'HEURES' ? 'Ex : 8h' : 'Ex : 3x'} /></div>
           )}
           <label className="lbl">Instructions</label>
           <input type="text" value={instructions} onChange={e => setInstructions(e.target.value)} placeholder="Précisions pour l'équipe soignante..." />

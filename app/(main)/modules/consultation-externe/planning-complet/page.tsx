@@ -60,6 +60,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from '@/context/AuthContext';
 import { ServiceGridView } from '@/components/planning/ServiceGridView';
 import { ouvrirConsultation, proposerReprise } from '@/lib/ouvrir-consultation';
+import { NumberInput } from "@/components/ui/NumberInput";
 
 // -- Constants --
 const START_HOUR = 7;
@@ -1643,7 +1644,7 @@ export default function PlanningCompletPage() {
                   {!isUnavailability ? (
                     <div className="space-y-2">
                       <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Quota de patients</label>
-                      <input
+                      <NumberInput
                         type="number"
                         min="1"
                         value={planningForm.quota}

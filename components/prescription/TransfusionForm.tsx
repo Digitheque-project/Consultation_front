@@ -1,6 +1,7 @@
 "use client";
 import { useState } from 'react';
 import { creerPrescriptionTransfusion } from '@/lib/prescription-api';
+import { NumberInput } from "@/components/ui/NumberInput";
 
 type Urgence = "n" | "u" | "tu";
 type ProduitSanguin = "sang-total" | "cgr" | "pfc" | "prp";
@@ -71,9 +72,9 @@ export default function TransfusionForm({ patient, prescripteur, onAddToCart }: 
         <div className="card" style={{ padding: 12 }}>
           <div className="mb12"><label className="lbl">Renseignements cliniques <span className="req">*</span></label><textarea rows={3} placeholder="Pathologie, contexte, motif de la transfusion..." value={renseignements} onChange={e => setRenseignements(e.target.value)} /></div>
           <div className="mb12"><label className="lbl">Groupage sanguin <span className="req">*</span></label><select value={groupage} onChange={e => setGroupage(e.target.value)}><option value="">— Sélectionner —</option>{['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(g => <option key={g}>{g}</option>)}</select></div>
-          <div className="mb12"><label className="lbl">Hémoglobine — Hb (g/l)</label><input type="number" min={0} step={0.1} placeholder="Ex : 7.5" value={hb} onChange={e => setHb(e.target.value)} /></div>
+          <div className="mb12"><label className="lbl">Hémoglobine — Hb (g/l)</label><NumberInput type="number" min={0} step={0.1} placeholder="Ex : 7.5" value={hb} onChange={e => setHb(e.target.value)} /></div>
           <div className="mb12"><label className="lbl">Type de produit sanguin <span className="req">*</span></label><div className="g2" style={{ gap: 7 }}>{[{ value: 'sang-total', label: 'Sang total' },{ value: 'cgr', label: 'Culot globulaire (CGR)' },{ value: 'pfc', label: 'Plasma frais-congelé (PFC)' },{ value: 'prp', label: 'Plasma riche en plaquettes (PRP)' }].map(p => <label key={p.value} className="rc"><input type="radio" name="prod-sang" checked={produit === p.value} onChange={() => setProduit(p.value as ProduitSanguin)} /><span>{p.label}</span></label>)}</div></div>
-          {produit === 'prp' && <div className="mb12"><label className="lbl">Nombre de plaquettes (G/l) <span className="req">*</span></label><input type="number" min={0} placeholder="Nombre de plaquettes en G/l" value={plaquettes} onChange={e => setPlaquettes(e.target.value)} /></div>}
+          {produit === 'prp' && <div className="mb12"><label className="lbl">Nombre de plaquettes (G/l) <span className="req">*</span></label><NumberInput type="number" min={0} placeholder="Nombre de plaquettes en G/l" value={plaquettes} onChange={e => setPlaquettes(e.target.value)} /></div>}
           <div className="g2 mb12"><div><label className="lbl">Quantité <span className="req">*</span></label><input type="text" placeholder="Ex : 2 unités, 250 ml..." value={quantite} onChange={e => setQuantite(e.target.value)} /></div><div><label className="lbl">Date prévue</label><input type="date" value={datePrevue} onChange={e => setDatePrevue(e.target.value)} /></div></div>
           <label className="lbl">Remarques / Notes</label><textarea rows={2} placeholder="Notes complémentaires pour le dépôt de sang..." value={notes} onChange={e => setNotes(e.target.value)} />
         </div>
