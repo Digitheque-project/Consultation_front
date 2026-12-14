@@ -88,6 +88,7 @@ export const KEY_LABELS: Record<string, string> = {
   dateResultat: "Date de résultat",
   resultatTexte: "Résultat",
   prescripteur: "Prescripteur",
+  interpreteur: "Médecin interprète",
   statut: "Statut",
   commentaire: "Commentaire",
   serviceSource: "Service source",
