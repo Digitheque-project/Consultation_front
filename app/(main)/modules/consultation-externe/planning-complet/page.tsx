@@ -804,7 +804,7 @@ export default function PlanningCompletPage() {
   if (!isMounted) return null;
 
   return (
-    <div className={cn("flex-1 h-full flex flex-col bg-[#F8FAFC] overflow-hidden", isFullscreen && "fixed inset-0 z-[70]")}>
+    <div className={cn("flex-1 h-full flex flex-col bg-[#F8FAFC] overflow-y-auto md:overflow-hidden", isFullscreen && "fixed inset-0 z-[70]")}>
       <div className="fixed bottom-4 right-4 z-40 w-[calc(100vw-2rem)] max-w-md md:w-full pointer-events-none">
         <div className="pointer-events-auto ml-auto">
         </div>
@@ -980,7 +980,7 @@ export default function PlanningCompletPage() {
       </header>
 
       {/* --- MAIN CONTENT --- */}
-      <div className="flex-1 flex overflow-hidden p-2">
+      <div className="flex-1 flex shrink-0 overflow-hidden p-2 min-h-[85vh] md:min-h-0 md:shrink">
         <div className="flex-1 bg-white rounded-2xl border border-gray-100 shadow-[0px_4px_24px_rgba(15,23,42,0.04)] flex flex-col overflow-hidden">
           {topTab === 'service' ? (
             <div id="service-grid-print-area" className="flex-1 flex flex-col overflow-hidden">
