@@ -5,6 +5,34 @@ import { CheckCircle2, ClipboardList, History, Stethoscope, User } from "lucide-
 import { getObservationsByPatient, type Observation } from "@/lib/dossier-patient-api";
 import { EmptyState, LoadingSkeleton, formatDateTime, parseJsonOrPlain, prune, renderValue, TabButton } from "./shared";
 
+/** Texte lisible d'une section enregistrée en chaîne simple ou en objet. */
+function texteDe(v: unknown, cle: string): string {
+  if (typeof v === "string") return v.trim();
+  if (v && typeof v === "object") {
+    const x = (v as Record<string, unknown>)[cle];
+    if (typeof x === "string") return x.trim();
+  }
+  return "";
+}
+
+/** Aperçu d'une observation dans l'historique : motif principal, sinon diagnostic retenu. */
+function apercuObservation(obs: Observation): { label: string; value: string } | null {
+  const lire = (raw: string | null | undefined, cle: string): unknown => {
+    if (!raw) return undefined;
+    try {
+      const j = JSON.parse(raw);
+      return j && typeof j === "object" && cle in j ? (j as Record<string, unknown>)[cle] : j;
+    } catch {
+      return raw;
+    }
+  };
+  const motif = texteDe(lire(obs.symptoms, "motif"), "motifPrincipal");
+  if (motif) return { label: "Motif", value: motif };
+  const diagnostic = texteDe(lire(obs.clinicalImpressions, "diagnostic"), "retenu");
+  if (diagnostic) return { label: "Diagnostic", value: diagnostic };
+  return null;
+}
+
 interface PatientIdentity {
   nom?: string;
   prenom?: string;
@@ -141,9 +169,9 @@ export function ObservationPanel({
 
   return (
     <div>
-      <div className="mb-4 inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
+      <div className="mb-4 flex max-w-full flex-wrap rounded-lg border border-slate-200 bg-slate-50 p-1 sm:inline-flex">
         <TabButton active={view === "latest"} onClick={() => setView("latest")} icon={Stethoscope} label="Observation récente" />
-        <TabButton active={view === "history"} onClick={() => setView("history")} icon={History} label="Historique des observations" />
+        <TabButton active={view === "history"} onClick={() => setView("history")} icon={History} label="Historique" />
       </div>
 
       {view === "latest" && selected ? (
@@ -158,15 +186,35 @@ export function ObservationPanel({
                 setSelected(obs);
                 setView("latest");
               }}
-              className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-colors hover:border-[#006A8C]/40 hover:bg-[#CFE9EF]/40"
+              className="flex w-full items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-left transition-colors hover:border-[#006A8C]/40 hover:bg-[#CFE9EF]/40"
             >
-              <span className="text-[13px] font-semibold text-slate-800">
-                {obs.observationType ?? "Observation"}
-                {obs.isSigned ? (
-                  <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Signée</span>
-                ) : null}
-              </span>
-              <span className="text-[11px] font-medium text-slate-400">{formatDateTime(obs.createdAt)}</span>
+              {(() => {
+                const apercu = apercuObservation(obs);
+                const interne = (obs as { nomInterne?: string | null }).nomInterne?.trim();
+                return (
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-semibold leading-snug text-slate-800 [overflow-wrap:anywhere]">
+                      {apercu ? (
+                        <>
+                          <span className="mr-1 text-[11px] font-bold uppercase tracking-wide text-[#006A8C]">{apercu.label} :</span>
+                          {apercu.value.length > 140 ? `${apercu.value.slice(0, 140)}…` : apercu.value}
+                        </>
+                      ) : (
+                        "Observation médicale"
+                      )}
+                    </span>
+                    {interne || obs.isSigned ? (
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-slate-500">
+                        {interne ? <span className="font-medium text-slate-600">Interne {interne}</span> : null}
+                        {obs.isSigned ? (
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Signée</span>
+                        ) : null}
+                      </span>
+                    ) : null}
+                  </span>
+                );
+              })()}
+              <span className="shrink-0 text-[11px] font-medium text-slate-400">{formatDateTime(obs.createdAt)}</span>
             </button>
           ))}
         </div>

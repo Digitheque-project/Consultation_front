@@ -92,6 +92,30 @@ export const KEY_LABELS: Record<string, string> = {
   statut: "Statut",
   commentaire: "Commentaire",
   serviceSource: "Service source",
+  // Contenu des champs enregistrés en JSON (motif, histoire, diagnostic)
+  recit: "Récit",
+  retenu: "Diagnostic retenu",
+  nomInterne: "Interne",
+  // Sortie médicale
+  modeSortie: "Mode de sortie",
+  etatSortie: "État à la sortie",
+  motifSortie: "Motif de sortie",
+  resumeHospitalisation: "Résumé de l'hospitalisation",
+  constatDisparition: "Constat de disparition",
+  diagnosticFinal: "Diagnostic final",
+  traitementSortie: "Traitement de sortie",
+  conduiteATenir: "Conduite à tenir",
+  rendezVousControle: "Rendez-vous de contrôle",
+  destinationEtablissement: "Établissement de destination",
+  moyenTransport: "Moyen de transport",
+  dateDeces: "Date du décès",
+  causeDeces: "Cause du décès",
+  certificatDecesNumero: "N° du certificat de décès",
+  motifContreAvis: "Motif de la sortie contre avis",
+  risquesExpliques: "Risques expliqués au patient",
+  signaturePatient: "Décharge signée par le patient",
+  isValidated: "Validée",
+  validatedAt: "Validée le",
 };
 
 const VALUE_LABELS: Record<string, string> = {
@@ -104,6 +128,13 @@ const VALUE_LABELS: Record<string, string> = {
   TRES_URGENT: "Très urgent",
   GENERAL: "Général",
   RELEVE_MANUEL: "Relevé manuel",
+  SORTIE_AUTORISEE: "Sortie autorisée",
+  SORTIE_CONTRE_AVIS: "Sortie contre avis médical",
+  TRANSFERT_INTERNE: "Transfert vers un autre service",
+  TRANSFERT_EXTERNE: "Transfert vers un autre établissement",
+  EVACUATION_SANITAIRE: "Évacuation sanitaire",
+  DECES: "Décès",
+  EVASION: "Évasion",
 };
 
 export function formatKey(key: string): string {
@@ -126,6 +157,8 @@ const ADMIN_KEYS = new Set([
   "createdat",
   "updatedat",
   "episodeid",
+  "destinationserviceid",
+  "validatedby",
 ]);
 
 // Clés techniques des formulaires (« label », « libre », « kind »…) : leur
@@ -150,6 +183,16 @@ export function prune(value: unknown): unknown {
   if (value === null || value === undefined) return undefined;
   if (typeof value === "string") {
     const trimmed = value.trim();
+    // Champ enregistré en JSON (motif, histoire, diagnostic…) : on l'affiche
+    // comme un objet lisible, jamais le texte JSON brut.
+    if (/^[[{]/.test(trimmed)) {
+      try {
+        const parsed: unknown = JSON.parse(trimmed);
+        if (parsed && typeof parsed === "object") return prune(parsed);
+      } catch {
+        /* texte ordinaire qui commence par une accolade */
+      }
+    }
     return trimmed.length > 0 ? trimmed : undefined;
   }
   if (typeof value === "boolean") return value ? true : undefined;
@@ -264,7 +307,7 @@ export function RecordCard({
           {title && <span className="text-[12.5px] font-bold text-slate-700">{title}</span>}
         </div>
         <div className="flex items-center gap-3 text-[11px] text-slate-400">
-          {author && (
+          {author && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(author) && (
             <span className="flex items-center gap-1">
               <User className="h-3 w-3" />
               {author}
