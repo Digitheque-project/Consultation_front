@@ -51,7 +51,7 @@ export default function ArchivePage() {
 
         {/* Header */}
         <div>
-          <h1 className="text-[22px] font-extrabold text-gray-900 leading-tight">Archive</h1>
+          <h1 className="text-[22px] font-extrabold text-gray-900 leading-tight">Archives</h1>
           <p className="text-[13px] text-slate-500 mt-0.5">Historique des consultations terminées</p>
         </div>
 

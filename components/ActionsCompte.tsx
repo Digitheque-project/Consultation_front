@@ -229,6 +229,15 @@ export function ActionsCompte({
 /** À côté de la cloche du service : non lues des autres services, ouvre le centre commun. */
 export function PastilleAutresServices() {
   const [nombre, setNombre] = useState(0);
+  // Téléphone : le nombre seul, sinon la pastille recouvre le menu de l'en-tête.
+  const [etroit, setEtroit] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const maj = () => setEtroit(mq.matches);
+    maj();
+    mq.addEventListener("change", maj);
+    return () => mq.removeEventListener("change", maj);
+  }, []);
 
   useEffect(() => {
     const lire = () => setNombre((window as unknown as { __chuNotifAutres?: number }).__chuNotifAutres ?? 0);
@@ -243,6 +252,7 @@ export function PastilleAutresServices() {
       type="button"
       onClick={() => window.dispatchEvent(new Event("chu-notifications-ouvrir"))}
       title="Voir les notifications de mes autres services"
+      aria-label="Notifications de mes autres services"
       style={{
         whiteSpace: "nowrap",
         border: 0,
@@ -259,7 +269,7 @@ export function PastilleAutresServices() {
       {/* Téléphone : forme courte, sinon la pastille recouvre le bouton du menu (12/12/2026). */}
       <span className="sm:hidden">Autres : {nombre > 99 ? "99+" : nombre}</span>
       <span className="hidden sm:inline">
-        {nombre > 99 ? "99+" : nombre} autre{nombre > 1 ? "s" : ""} service{nombre > 1 ? "s" : ""}
+        {nombre > 99 ? "99+" : nombre}{etroit ? "" : ` autre${nombre > 1 ? "s" : ""} service${nombre > 1 ? "s" : ""}`}
       </span>
     </button>
   );
