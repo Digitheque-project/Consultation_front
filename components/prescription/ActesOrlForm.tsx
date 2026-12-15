@@ -4,7 +4,7 @@ import { creerPrescriptionActesOrl } from '@/lib/prescription-api';
 
 type Urgence = "n" | "u" | "tu";
 const urgenceClasses: Record<Urgence, string> = { n: "un", u: "uu", tu: "utu" };
-const TYPES_ACTES_ORL = ["Lavage auriculaire", "Extraction de bouton de cérumen", "Extraction de corps étranger", "Biopsie"];
+const TYPES_ACTES_ORL = ["Lavage auriculaire", "Extraction de bouton de cérumen", "Extraction de corps étranger", "Biopsie", "Nasofibroscopie", "Aspiration"];
 
 interface Props { patient: { id: string; nom?: string; prenom?: string; sexe?: string; dateNaissance?: string; allergies?: string[]; groupeSanguin?: string }; prescripteur: { id?: string; nom?: string; prenom?: string; service?: string; chuId?: string; serviceId?: string }; onAddToCart?: (item: { label: string; count: number; submit: () => Promise<unknown> }) => void; }
 interface DemandeItem { id: number; typeActe: string; renseignements: string; remarques: string }
