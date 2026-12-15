@@ -451,6 +451,7 @@ export function ParcoursArchive({
               <Champ titre="Motif" valeur={e.motif} />
 
               <Bloc titre="Observation médicale">
+                <Champ titre="Antécédents" valeur={obs?.antecedents} />
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Champ titre="Suspicion diagnostique" valeur={obs?.diagnosticSuspicion} />
                   <Champ titre="Diagnostic retenu" valeur={diagnosticRetenuDe(obs)} />

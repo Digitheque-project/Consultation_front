@@ -91,6 +91,8 @@ export type ConsultationApi = {
   observation?: {
     /** Écrite à la fin de la consultation : jour où elle a réellement été faite. */
     createdAt?: string;
+    /** Antécédents du patient (champ libre). */
+    antecedents?: string | null;
     diagnostic?: string;
     diagnosticSuspicion?: string | null;
     diagnosticRetenu?: string | null;

@@ -226,7 +226,7 @@ export default function TraitementPage() {
   const hasHistory = historyData.length > 0;
 
   // États pour les données dynamiques
-  const [observation, setObservation] = useState({ diagnosticSuspicion: '', diagnosticRetenu: '', notes: '' });
+  const [observation, setObservation] = useState({ antecedents: '', diagnosticSuspicion: '', diagnosticRetenu: '', notes: '' });
   const [parametres, setParametres] = useState<Array<{ id: number; nom: string; valeur: string; unite: string }>>(defaultClinicalParameters);
   // Le module de prescription envoie lui-même ses prescriptions ; on retient
   // seulement si un traitement médicamenteux est parti (motif exigé sinon).
@@ -297,7 +297,8 @@ export default function TraitementPage() {
         .join('\n\n');
 
       const payload = {
-        observation: (observation.diagnosticSuspicion.trim() || observation.diagnosticRetenu.trim() || combinedNotes.trim()) ? {
+        observation: (observation.antecedents.trim() || observation.diagnosticSuspicion.trim() || observation.diagnosticRetenu.trim() || combinedNotes.trim()) ? {
+          antecedents: observation.antecedents,
           diagnosticSuspicion: observation.diagnosticSuspicion,
           diagnosticRetenu: observation.diagnosticRetenu,
           notes: combinedNotes,
@@ -489,6 +490,7 @@ export default function TraitementPage() {
 
       if (consultationData.observation) {
         setObservation({
+          antecedents: consultationData.observation.antecedents ?? '',
           diagnosticSuspicion: consultationData.observation.diagnosticSuspicion ?? '',
           diagnosticRetenu: consultationData.observation.diagnosticRetenu ?? consultationData.observation.diagnostic ?? '',
           notes: consultationData.observation.notes ?? '',
@@ -730,6 +732,15 @@ export default function TraitementPage() {
                         );
                       })}
                     </div>
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-[#64748B] uppercase tracking-[0.15em] mb-3 block">Antécédents</label>
+                    <textarea
+                      value={observation.antecedents}
+                      onChange={(e) => setObservation({ ...observation, antecedents: e.target.value })}
+                      className="w-full min-h-[100px] rounded-[24px] border border-gray-100 bg-white p-5 text-[14px] text-gray-700 shadow-sm focus:border-[#006A8C] focus:ring-1 focus:ring-[#006A8C] outline-none transition-all placeholder:text-gray-400"
+                      placeholder="Antécédents médicaux, chirurgicaux, familiaux, allergies…"
+                    />
                   </div>
                   <div>
                     <label className="text-[11px] font-bold text-[#64748B] uppercase tracking-[0.15em] mb-3 block">Observations médicales</label>
