@@ -16,8 +16,6 @@ const formatDateKey = (value: string | Date) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-const today = formatDateKey(new Date());
-
 function KpiCard({ icon: Icon, label, value, sub, color }: { icon: React.ElementType; label: string; value: number; sub?: string; color: string }) {
   return (
     <div className="bg-white rounded-2xl p-5 shadow-[0px_4px_16px_rgba(17,17,26,0.05)] border border-gray-100 flex items-center gap-4">
@@ -57,13 +55,24 @@ export default function DashboardPage() {
   // Toutes les consultations terminées (archive)
   const { data: allArchived = [] } = useAllConsultations({ archived: true });
 
+  // Chiffres du JOUR uniquement (et non depuis la mise en service).
+  // La date est recalculée à chaque rendu : un poste resté ouvert passe
+  // au lendemain sans recharger la page.
   const stats = useMemo(() => {
-    const total = allActive.length;
-    const todayCount = allActive.filter((c) => formatDateKey(c.date) === today).length;
-    const enAttente = allActive.filter((c) => c.statut === 'EN_ATTENTE').length;
-    const enCours = allActive.filter((c) => c.statut === 'EN_COURS').length;
-    const urgences = allActive.filter((c) => c.urgence).length;
-    const effectuees = allArchived.length;
+    const today = formatDateKey(new Date());
+    const duJour = (c: ConsultationApi) => !!c.date && formatDateKey(c.date) === today;
+    const activesDuJour = allActive.filter(duJour);
+    // Effectuée aujourd'hui = terminée aujourd'hui (observation écrite à la fin
+    // de la consultation), quel que soit le jour où elle était prévue.
+    const effectuees = allArchived.filter((c) => {
+      const fin = c.observation?.createdAt ?? c.updatedAt;
+      return fin ? formatDateKey(fin) === today : duJour(c);
+    }).length;
+    const total = activesDuJour.length + allArchived.filter(duJour).length;
+    const todayCount = activesDuJour.length;
+    const enAttente = activesDuJour.filter((c) => c.statut === 'EN_ATTENTE').length;
+    const enCours = activesDuJour.filter((c) => c.statut === 'EN_COURS').length;
+    const urgences = activesDuJour.filter((c) => c.urgence).length;
     return { total, todayCount, enAttente, enCours, urgences, effectuees };
   }, [allActive, allArchived]);
 
@@ -142,14 +151,14 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
           <KpiCard
             icon={Calendar}
-            label="Total planifiées"
+            label="Planifiées aujourd'hui"
             value={stats.total}
-            sub={stats.todayCount > 0 ? `dont ${stats.todayCount} aujourd'hui` : 'aucune aujourd\'hui'}
+            sub={stats.todayCount > 0 ? `dont ${stats.todayCount} restant à faire` : 'aucune restante'}
             color="bg-blue-50 text-blue-600"
           />
-          <KpiCard icon={CheckCircle2} label="Effectuées" value={stats.effectuees} color="bg-emerald-50 text-emerald-600" />
-          <KpiCard icon={Clock} label="En attente" value={stats.enAttente} color="bg-amber-50 text-amber-600" />
-          <KpiCard icon={AlertTriangle} label="Urgences actives" value={stats.urgences} color="bg-red-50 text-red-600" />
+          <KpiCard icon={CheckCircle2} label="Effectuées aujourd'hui" value={stats.effectuees} color="bg-emerald-50 text-emerald-600" />
+          <KpiCard icon={Clock} label="En attente aujourd'hui" value={stats.enAttente} color="bg-amber-50 text-amber-600" />
+          <KpiCard icon={AlertTriangle} label="Urgences du jour" value={stats.urgences} color="bg-red-50 text-red-600" />
         </div>
 
         {/* Main content */}
@@ -183,7 +192,7 @@ export default function DashboardPage() {
                 {upcomingPatients.map((c) => {
                   const name = c.patient?.displayName ?? ([c.patient?.prenom, c.patient?.nom].filter(Boolean).join(' ') || 'Patient inconnu');
                   const visitLabel = getVisiteLabel(c);
-                  const isToday = formatDateKey(c.date) === today;
+                  const isToday = formatDateKey(c.date) === formatDateKey(new Date());
                   const dateLabel = isToday
                     ? "Aujourd'hui"
                     : new Date(c.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
