@@ -16,6 +16,7 @@ export default function EEGForm({ patient, prescripteur, onAddToCart }: Props) {
   const [renseignements, setRenseignements] = useState("");
   const [typeEEG, setEegType] = useState("");
   const [remarques, setRemarques] = useState("");
+  const [medicamentsNeurologiques, setMedicamentsNeurologiques] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [toast, setToast] = useState("");
   const [loading, setLoading] = useState(false);
@@ -31,10 +32,10 @@ export default function EEGForm({ patient, prescripteur, onAddToCart }: Props) {
   async function handleSubmit() {
     setShowModal(false); setLoading(true); setApiError("");
     try {
-      await creerPrescriptionEEG({ patientId: patient.id, prescripteurId: prescripteur.id, chuId: prescripteur.chuId, serviceId: prescripteur.serviceId, urgence, alertes, renseignements, typeEEG, remarques });
+      await creerPrescriptionEEG({ patientId: patient.id, prescripteurId: prescripteur.id, chuId: prescripteur.chuId, serviceId: prescripteur.serviceId, urgence, alertes, renseignements, typeEEG, remarques, medicamentsNeurologiques });
       setValidatedPrescription({ urgence, alertes, renseignements, typeEEG, remarques, patient: { ...patient, age, sexeLabel }, prescripteur, date: new Date().toLocaleString('fr-FR') });
       setShowValidationModal(true);
-      showToast("Demande EEG transmise"); setUrgence("n"); setAlertes(""); setRenseignements(""); setEegType(""); setRemarques("");
+      showToast("Demande EEG transmise"); setUrgence("n"); setAlertes(""); setRenseignements(""); setEegType(""); setRemarques(""); setMedicamentsNeurologiques("");
     } catch { setApiError("Erreur lors de l'envoi."); }
     finally { setLoading(false); }
   }
@@ -49,6 +50,7 @@ export default function EEGForm({ patient, prescripteur, onAddToCart }: Props) {
         </div>
         <div style={{ position: 'sticky', top: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="card" style={{ padding: 8 }}><label className="lbl">Degré d&apos;urgence <span className="req">*</span></label><div className={`urgr ${urgenceClasses[urgence]}`} style={{ marginBottom:8 }}><div className="urgd" /><select className="urgs" value={urgence} onChange={e => setUrgence(e.target.value as Urgence)}><option value="n">Normal</option><option value="u">Urgent</option><option value="tu">TRES_URGENT</option></select></div><div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}><span className="ms" style={{fontSize:16,color:"var(--red)"}}>warning</span><span className="lbl" style={{margin:0}}>Précautions &amp; Alertes</span></div><textarea rows={1} value={alertes} onChange={e => setAlertes(e.target.value)} placeholder="Précautions..." style={{background:"var(--red-lt)",border:"1.5px solid var(--red-bdr)",padding:'8px 12px'}} /></div>
+          <div className="card" style={{ padding: 12 }}><label className="lbl">Médicaments neurologiques</label><textarea rows={2} value={medicamentsNeurologiques} onChange={e => setMedicamentsNeurologiques(e.target.value)} placeholder="Médicaments pris par le patient (nom, dose, fréquence)..." /></div>
           <div className="card" style={{ padding: 12 }}><label className="lbl">Remarques complémentaires</label><textarea rows={3} value={remarques} onChange={e => setRemarques(e.target.value)} placeholder="Informations supplémentaires..." /></div>
           <button className="bp" onClick={() => setShowModal(true)} style={{ opacity: isFormValid && !loading ? 1 : 0.5, pointerEvents: isFormValid && !loading ? "auto" : "none", marginTop:0 }}><span className="ms">check_circle</span>{loading ? "Envoi..." : "Valider la prescription"}</button>
         </div>
