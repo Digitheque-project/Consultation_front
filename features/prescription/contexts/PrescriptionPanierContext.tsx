@@ -482,6 +482,24 @@ export function PrescriptionPanierProvider({
           questionRadio: item.payload.questionRadio,
         };
 
+        // Ordonnance jointe (image ou PDF, CHU 20/12/2026) : déposée dans le
+        // service Upload, sa référence part avec la prescription.
+        let ordonnanceJointe: { fichier: string; nom: string; type: string } | undefined;
+        const fichierOrdonnance = (item.payload as Record<string, unknown>).ordonnanceFichier as File | undefined;
+        if (fichierOrdonnance) {
+          const fd = new FormData();
+          fd.append("file", fichierOrdonnance);
+          const jeton = getStoredToken();
+          const envoi = await fetch(`${API_URL}/files`, {
+            method: "POST",
+            headers: jeton ? { Authorization: `Bearer ${jeton}` } : undefined,
+            body: fd,
+          });
+          if (!envoi.ok) throw new Error("L'ordonnance jointe n'a pas pu être envoyée (image ou PDF, 5 Mo au plus).");
+          const depose = await envoi.json();
+          ordonnanceJointe = { fichier: String(depose.filename), nom: fichierOrdonnance.name, type: fichierOrdonnance.type };
+        }
+
         const normalizedPayload = normalizePayloadForEndpoint(
           "prescriptions/imagerie",
           {
@@ -490,6 +508,7 @@ export function PrescriptionPanierProvider({
           },
         );
 
+        if (ordonnanceJointe) (normalizedPayload as Record<string, unknown>).ordonnanceJointe = ordonnanceJointe;
         const primaryUrl = `${API_URL}/prescriptions/imagerie`;
 
         const response = await authFetch(primaryUrl, {

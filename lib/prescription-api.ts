@@ -1,5 +1,6 @@
 import { playSound } from '@/lib/sounds';
 import { getConsultationExterneApiUrl } from '@/lib/api/consultation-config';
+import { getConsultationExterneOrigin } from '@/lib/api/consultation-config';
 
 // Relayé par notre propre backend (src/prescription/ côté Consultation_back)
 // plutôt qu'appelé directement : centralise les 21 endpoints du service
@@ -187,10 +188,24 @@ export async function creerPrescriptionLabo(data: Record<string, unknown>) {
 }
 
 export async function creerPrescriptionImagerie(data: Record<string, unknown>) {
+  // Ordonnance jointe (image ou PDF, CHU 20/12/2026) : déposée dans le
+  // service Upload, sa référence part avec la prescription.
+  const { ordonnanceFichier, ...reste } = data as Record<string, unknown> & { ordonnanceFichier?: File | null };
+  let ordonnanceJointe: { fichier: string; nom: string; type: string } | undefined;
+  if (ordonnanceFichier) {
+    const entetes = authHeaders();
+    delete entetes['Content-Type'];
+    const fd = new FormData();
+    fd.append('file', ordonnanceFichier);
+    const envoi = await fetch(`${getConsultationExterneOrigin()}/files`, { method: 'POST', headers: entetes, body: fd });
+    if (!envoi.ok) throw new Error("L'ordonnance jointe n'a pas pu être envoyée (image ou PDF, 5 Mo au plus).");
+    const depose = await envoi.json();
+    ordonnanceJointe = { fichier: String(depose.filename), nom: ordonnanceFichier.name, type: ordonnanceFichier.type };
+  }
   const res = await fetch(`${PRESCRIPTION_URL}/prescriptions/imagerie`, {
     method: 'POST',
     headers: authHeaders(),
-    body: JSON.stringify(await normalizePayload(data, 'imagerie')),
+    body: JSON.stringify({ ...(await normalizePayload(reste, 'imagerie')), ...(ordonnanceJointe ? { ordonnanceJointe } : {}) }),
   });
   return handleResponse(res);
 }

@@ -12,6 +12,7 @@ import {
 import { useKeyboardNavigation } from "@/features/prescription/hooks/useKeyboardNavigation";
 import { calcAge } from "../medicale/utils";
 import { Urgence, urgenceClasses } from "../types";
+import OrdonnanceJointeChamp from "./OrdonnanceJointeChamp";
 
 type ImgType = "scan" | "echo" | "rx" | "geste" | "rxsp";
 
@@ -86,6 +87,7 @@ export default function ImagerieForm({ patient, prescripteur }: Props) {
   const [urgence, setUrgence] = useState<Urgence>("NORMAL");
   const [alertes, setAlertes] = useState("");
   const [moyenDeplacement, setMoyenDeplacement] = useState("");
+  const [ordonnanceFichier, setOrdonnanceFichier] = useState<File | null>(null);
   const [imgType, setImgType] = useState<ImgType>("scan");
   const [remarques, setRemarques] = useState("");
   const [chuId, setChuId] = useState(prescripteur.chuId || "");
@@ -305,6 +307,7 @@ export default function ImagerieForm({ patient, prescripteur }: Props) {
     setApiError("");
 
     const payload = {
+      ordonnanceFichier: ordonnanceFichier ?? undefined,
       patientId: patient.id,
       prescripteurId: prescripteur.id,
       urgence,
@@ -336,7 +339,7 @@ export default function ImagerieForm({ patient, prescripteur }: Props) {
       setImgType("scan");
       setExamens([]);
       setFormData({});
-      setMoyenDeplacement("");
+      setMoyenDeplacement(""); setOrdonnanceFichier(null);
     } catch (err: any) {
       setApiError("Erreur lors de l'ajout au panier.");
     } finally {
@@ -390,6 +393,7 @@ export default function ImagerieForm({ patient, prescripteur }: Props) {
         }}
       >
         <div>
+          <OrdonnanceJointeChamp fichier={ordonnanceFichier} onChange={setOrdonnanceFichier} />
           {/* Moyen de déplacement */}
           <div className="card mb12" style={{ padding: 12 }}>
             <label className="lbl">Moyen de déplacement</label>

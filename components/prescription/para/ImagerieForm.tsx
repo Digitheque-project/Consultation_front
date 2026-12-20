@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { creerPrescriptionImagerie } from '@/lib/prescription-api';
+import OrdonnanceJointeChamp from "./OrdonnanceJointeChamp";
 
 type Urgence = "n" | "u" | "tu";
 type ImgType = "scan" | "echo" | "rx" | "geste" | "rxsp";
@@ -63,6 +64,7 @@ export default function ImagerieForm({ patient, prescripteur, onAddToCart }: Pro
   const [lieuHosp, setLieuHosp]             = useState("");
   const [serviceHosp, setServiceHosp]       = useState("");
   const [moyenDeplacement, setMoyenDeplacement] = useState("");
+  const [ordonnanceFichier, setOrdonnanceFichier] = useState<File | null>(null);
   const [renseignements, setRenseignements] = useState("");
   const [questionRadio, setQuestionRadio]   = useState("");
   const [remarques, setRemarques]           = useState("");
@@ -171,13 +173,14 @@ export default function ImagerieForm({ patient, prescripteur, onAddToCart }: Pro
         chuId: prescripteur.chuId, serviceId: prescripteur.serviceId,
         urgence, alertes, renseignements, notes: buildNotes(),
         examens: buildExamens(cart),
+        ordonnanceFichier,
       });
       setValidatedPrescription({ cart: [...cart], urgence, alertes, renseignements, questionRadio, remarques, patient: { ...patient, age, sexeLabel }, prescripteur, date: new Date().toLocaleString('fr-FR'), result });
       setShowValidationModal(true);
       showToast("Demande d'imagerie transmise");
       // Reset everything
       setCart([]); setRenseignements(""); setAlertes(""); setRemarques(""); setQuestionRadio(""); setUrgence("n");
-      setEstHospitalise(false); setLieuHosp(""); setServiceHosp(""); setMoyenDeplacement("");
+      setEstHospitalise(false); setLieuHosp(""); setServiceHosp(""); setMoyenDeplacement(""); setOrdonnanceFichier(null);
     } catch (err: unknown) {
       setApiError((err instanceof Error ? err.message : null) || "Erreur lors de l'envoi.");
     } finally { setLoading(false); }
@@ -222,6 +225,7 @@ export default function ImagerieForm({ patient, prescripteur, onAddToCart }: Pro
                 <input type="text" value={serviceHosp} onChange={e=>setServiceHosp(e.target.value)} placeholder="Service / Unité" />
               </div>
             )}
+            <OrdonnanceJointeChamp fichier={ordonnanceFichier} onChange={setOrdonnanceFichier} />
             <label className="lbl">Moyen de déplacement</label>
             <div className="g3">
               {[["🚑 Ambulance","ambulance"],["🛏 Brancard","brancard"],["🪑 Fauteuil","fauteuil"]].map(([lbl,val])=>(
@@ -450,7 +454,7 @@ export default function ImagerieForm({ patient, prescripteur, onAddToCart }: Pro
             <ul style={{ margin:"0 0 16px", padding:"0 0 0 16px", fontSize:13, color:"var(--txt2)" }}>
               {cart.map(i=><li key={i.id}>{itemSummary(i)}</li>)}
             </ul>
-            <div className="mbtns"><button className="bca" onClick={()=>setShowModal(false)}>Annuler</button><button className="bok" onClick={() => { if (onAddToCart) { const snapCart = [...cart]; const snap = { patientId: patient.id, prescripteurId: prescripteur.id, chuId: prescripteur.chuId, serviceId: prescripteur.serviceId, urgence, alertes, renseignements, notes: buildNotes(), examens: buildExamens(snapCart) }; onAddToCart({ label: `Imagerie — ${snapCart.length} examen${snapCart.length > 1 ? "s" : ""}`, count: snapCart.length, submit: () => creerPrescriptionImagerie(snap) }); setShowModal(false); setCart([]); } else { handleSubmit(); } }}>Confirmer</button></div>
+            <div className="mbtns"><button className="bca" onClick={()=>setShowModal(false)}>Annuler</button><button className="bok" onClick={() => { if (onAddToCart) { const snapCart = [...cart]; const snap = { patientId: patient.id, prescripteurId: prescripteur.id, chuId: prescripteur.chuId, serviceId: prescripteur.serviceId, urgence, alertes, renseignements, notes: buildNotes(), examens: buildExamens(snapCart), ordonnanceFichier }; onAddToCart({ label: `Imagerie — ${snapCart.length} examen${snapCart.length > 1 ? "s" : ""}`, count: snapCart.length, submit: () => creerPrescriptionImagerie(snap) }); setShowModal(false); setCart([]); } else { handleSubmit(); } }}>Confirmer</button></div>
           </div>
         </div>
       )}
