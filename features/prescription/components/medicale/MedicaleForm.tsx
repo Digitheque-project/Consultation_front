@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, startTransition } from 'react';
-import { getPrescriptionsPatient, checkPremierSoinEligibility, getHistoriquePatient, getQuotaPremierSoin, creerPrescriptionMedicale, arreterPlanningItem, creerOrdonnanceMedicale, ajouterLignesMedicale } from '@/features/prescription/lib/api';
+import { getPrescriptionsPatient, getHistoriquePatient, getQuotaPremierSoin, creerPrescriptionMedicale, arreterPlanningItem, creerOrdonnanceMedicale, ajouterLignesMedicale } from '@/features/prescription/lib/api';
 import { usePrescriptionPanier } from '@/features/prescription/contexts/PrescriptionPanierContext';
 import { useAuth } from '@/features/prescription/contexts/AuthContext';
 import { Medicament, CocktailPrescription, PrescriptionEnCours, Props } from './types';
@@ -166,8 +166,9 @@ export default function MedicaleForm({ patient, prescripteur, patientType }: Pro
 
     async function checkEligibility() {
       try {
-        const result = await checkPremierSoinEligibility(patient.id, chuId, serviceId);
-        if (eligibilityGenerationRef.current === gen) setPremierSoinEligible(result.eligible);
+        // Le kit Premier Soin n'existe que dans la prescription médicamenteuse de la Clinique
+        // (demande du 20/12/2026) : jamais proposé ici (quota, boutons, déduction).
+        if (eligibilityGenerationRef.current === gen) setPremierSoinEligible(false);
       } catch {
         if (eligibilityGenerationRef.current === gen) setPremierSoinEligible(false);
       }
@@ -357,7 +358,7 @@ export default function MedicaleForm({ patient, prescripteur, patientType }: Pro
     setLoading(true);
     setApiError('');
     try {
-      const prescriptionData = buildPrescriptionData(true);
+      const prescriptionData = buildPrescriptionData(false);
 
       // Create prescription on backend immediately so it survives a "Retirer" on ordonnance tab
       // Une prescription par consultation : si une prescription de ce patient est déjà
@@ -686,9 +687,6 @@ export default function MedicaleForm({ patient, prescripteur, patientType }: Pro
                         <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 6, background: 'var(--navy)', color: '#fff', fontWeight: 600 }}>
                           qté {med.quantite}
                         </span>
-                        {med.premierSoin && (
-                          <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 6, background: 'var(--amber)', color: '#fff', fontWeight: 600 }}>PS</span>
-                        )}
                         {med.notifierInfirmier && (
                           <span style={{ fontSize: 9, color: 'var(--navy)', marginTop: 2, padding: '1px 5px', borderRadius: 4, background: 'var(--blue-ps-lt)', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                             <span className="ms" style={{ fontSize: 11 }}>notifications_active</span>
@@ -739,9 +737,6 @@ export default function MedicaleForm({ patient, prescripteur, patientType }: Pro
                         <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', background: 'var(--navy, #006A8C)', color: '#fff', padding: '1px 5px', borderRadius: 4 }}>
                           Cocktail
                         </span>
-                        {cocktail.premierSoin && (
-                          <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 6, background: 'var(--amber)', color: '#fff', fontWeight: 600 }}>PS</span>
-                        )}
                         {cocktail.notifierInfirmier && (
                           <span style={{ fontSize: 9, color: 'var(--navy)', marginTop: 2, padding: '1px 5px', borderRadius: 4, background: 'var(--blue-ps-lt)', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                             <span className="ms" style={{ fontSize: 11 }}>notifications_active</span>

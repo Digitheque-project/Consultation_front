@@ -362,7 +362,6 @@ export default function HistoriqueForm({ patient }: Props) {
             {item.alertes && renderDetailField('Alertes', item.alertes)}
             {item.remarques && renderDetailField('Remarques générales', item.remarques)}
             {item.notifierInfirmier !== undefined && renderDetailField('Notifier infirmier', item.notifierInfirmier ? 'Oui' : 'Non')}
-            {item.premierSoin !== undefined && renderDetailField('Premier Soin', item.premierSoin ? 'Oui' : 'Non')}
             {item.numeroCycle && renderDetailField('Numéro de cycle', item.numeroCycle)}
             {item.jourCycle && renderDetailField('Jour du cycle', item.jourCycle)}
             {item.medicaments && Array.isArray(item.medicaments) && item.medicaments.length > 0 && (
@@ -382,7 +381,6 @@ export default function HistoriqueForm({ patient }: Props) {
                     {renderDetailField('Heure de début', med.heureDebut)}
                     {renderDetailField('Instructions', med.instructions)}
                     {renderDetailField('Remarques', med.remarques)}
-                    {med.premierSoin !== undefined && renderDetailField('Premier Soin', med.premierSoin ? 'Oui' : 'Non')}
                   </div>
                 ))}
               </div>
@@ -408,7 +406,6 @@ export default function HistoriqueForm({ patient }: Props) {
                       {renderDetailField('Heure de début', cocktail.heureDebut)}
                       {renderDetailField('Instructions', cocktail.instructions)}
                       {renderDetailField('Remarques', cocktail.remarques)}
-                      {cocktail.premierSoin !== undefined && renderDetailField('Premier Soin', cocktail.premierSoin ? 'Oui' : 'Non')}
                       {cocktail.composants && cocktail.composants.length > 0 && (
                         <div style={{ marginTop: 6 }}>
                           <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--txt3)', marginBottom: 4 }}>Composants ({cocktail.composants.length})</div>
@@ -419,7 +416,6 @@ export default function HistoriqueForm({ patient }: Props) {
                               {renderDetailField('Dose', comp.dose)}
                               {renderDetailField('Quantité', comp.quantite)}
                               {comp.prixUnitaire != null && renderDetailField('Prix unitaire', `${comp.prixUnitaire} Ar`)}
-                              {comp.premierSoin !== undefined && renderDetailField('Premier Soin', comp.premierSoin ? 'Oui' : 'Non')}
                             </div>
                           ))}
                           {totalComp > 0 && (

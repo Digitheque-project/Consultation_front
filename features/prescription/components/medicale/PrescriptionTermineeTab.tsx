@@ -122,9 +122,6 @@ export default function PrescriptionTermineeTab({ patientId, patientType, onRefr
                 <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 6, background: 'var(--navy)', color: '#fff', fontWeight: 600 }}>
                   qté {med.quantite}
                 </span>
-                {med.premierSoin && (
-                  <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 6, background: 'var(--amber)', color: '#fff', fontWeight: 600 }}>PS</span>
-                )}
                 {med.prixUnitaire != null && (
                   <span style={{ fontSize: 10, color: 'var(--txt3)' }}>{formatAriary(med.prixUnitaire)}</span>
                 )}

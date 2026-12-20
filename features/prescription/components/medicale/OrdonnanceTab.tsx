@@ -133,7 +133,7 @@ export default function OrdonnanceTab({
             `${item.localId}-${m.nom}-${Math.random().toString(36).slice(2, 8)}`,
           selected: true,
           ordonnanceQuantite: m.quantite,
-          premierSoin: m.premierSoin ?? false,
+          premierSoin: false, // Premier Soin : Clinique seulement (20/12/2026)
         }));
         // Composants des cocktails — aplatir comme des médicaments séparés
         const cocktailMeds = (item.payload?.cocktails ?? []).flatMap((c: any) =>
@@ -154,7 +154,7 @@ export default function OrdonnanceTab({
             prixUnitaire: comp.prixUnitaire || 0,
             selected: true,
             ordonnanceQuantite: comp.quantite ?? 1,
-            premierSoin: comp.premierSoin ?? c.premierSoin ?? false,
+            premierSoin: false,
             articleId: comp.articleId || undefined,
             // Tag pour identifier l'origine cocktail
             _cocktailNom:
@@ -230,7 +230,7 @@ export default function OrdonnanceTab({
         prixUnitaire: m.prixUnitaire || undefined,
         articleId: (m as { articleId?: string }).articleId || undefined,
         estDon: m.estDon === true,
-        premierSoin: m.premierSoin ?? false,
+        premierSoin: false, // Premier Soin : Clinique seulement (20/12/2026)
       }));
 
       // Résoudre le serviceIdDest Pharmacie depuis le registry AVANT création
