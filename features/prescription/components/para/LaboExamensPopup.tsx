@@ -73,18 +73,29 @@ interface Props {
   onClose: () => void;
   onConfirm: (selected: string[]) => void;
   initialSelected?: string[];
+  /** Prescription urgente : formulaire des analyses urgentes (20/12/2026). */
+  urgence?: boolean;
   chuId?: string;
 }
 
-export default function LaboExamensPopup({ isOpen, onClose, onConfirm, initialSelected = [], chuId }: Props) {
+export default function LaboExamensPopup({ isOpen, onClose, onConfirm, initialSelected = [], chuId, urgence = false }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set(initialSelected));
   const [ruptures, setRuptures] = useState<Set<string>>(new Set());
   const [categories, setCategories] = useState<typeof CATEGORIES>(CATEGORIES);
+  const [modeUrgence, setModeUrgence] = useState(false);
   useEffect(() => {
     let annule = false;
-    getCatalogueAnalysesLabo(chuId).then(liste => { if (!annule && liste.length > 0) setCategories(categoriesDepuisCatalogue(liste)); });
+    getCatalogueAnalysesLabo(chuId).then(liste => {
+      if (annule || liste.length === 0) return;
+      // Formulaire des analyses urgentes : seulement les analyses que le laboratoire
+      // y propose (toutes tant qu'il n'en a coché aucune).
+      const estUrgente = (a: unknown) => Boolean((a as { urgence?: boolean }).urgence);
+      const urgentes = urgence ? liste.filter(estUrgente) : [];
+      setModeUrgence(urgentes.length > 0);
+      setCategories(categoriesDepuisCatalogue(urgentes.length > 0 ? urgentes : liste));
+    });
     return () => { annule = true; };
-  }, []);
+  }, [urgence]);
 
   useEffect(() => {
     if (!isOpen || !chuId) return;
@@ -131,7 +142,7 @@ export default function LaboExamensPopup({ isOpen, onClose, onConfirm, initialSe
     <DrawerPanel
       isOpen={isOpen}
       onClose={onClose}
-      title="Sélectionner les examens"
+      title={modeUrgence ? "Analyses urgentes" : "Sélectionner les examens"}
       subtitle={selectedCount > 0 ? `${selectedCount} examen${selectedCount > 1 ? 's' : ''} sélectionné${selectedCount > 1 ? 's' : ''}` : 'Cliquez sur les examens à ajouter'}
       icon="science"
       footer={

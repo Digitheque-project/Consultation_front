@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { creerPrescriptionLabo } from '@/lib/prescription-api';
+import HorairesLabo from './HorairesLabo';
 
 const CATEGORIES = [
   { id: 'hemato', label: '1. Hématologie & NFS', color: '#7c3aed', textColor: '#6d28d9', tube: 'Tube violet', analyses: ['NFS complète','Réticulocytes','VSH','Frottis sanguin','Groupage ABO / Rh','Test d\'Itano (drépanocytose)'] },
@@ -102,6 +103,7 @@ export default function LaboForm({ patient, prescripteur, onAddToCart }: Props) 
                 <option value="n">Normal</option><option value="u">Urgent</option><option value="tu">TRES_URGENT</option>
               </select>
             </div>
+            <HorairesLabo urgence={urgence} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}><span className="ms" style={{ fontSize: 16, color: 'var(--red)' }}>warning</span><span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.8px', color: 'var(--red)' }}>Précautions &amp; Alertes</span></div>
             <textarea style={{ background: 'var(--red-lt)', border: '1.5px dashed var(--red-bdr)', borderRadius: 10, padding: '8px 12px', fontSize: 14, width: '100%', resize: 'none' }} rows={1} placeholder="Allergies, contre-indications..." value={alertes} onChange={e => setAlertes(e.target.value)} />
           </div>

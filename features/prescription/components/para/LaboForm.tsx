@@ -7,6 +7,7 @@ import LaboExamensPopup from './LaboExamensPopup';
 import { useAuth } from '@/features/prescription/contexts/AuthContext';
 import { useDraftPersistence, loadDraft } from '@/features/prescription/hooks/useDraftPersistence';
 import { useKeyboardNavigation } from '@/features/prescription/hooks/useKeyboardNavigation';
+import HorairesLabo from './HorairesLabo';
 
 interface LaboDraftData {
   urgence: string;
@@ -214,6 +215,7 @@ export default function LaboForm({ patient, prescripteur }: Props) {
                 <option value="NORMAL">Normal</option><option value="URGENT">Urgent</option><option value="TRES_URGENT">Très urgent</option>
               </select>
             </div>
+            <HorairesLabo urgence={urgence} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}><span className="ms" style={{ fontSize: 16, color: 'var(--red)' }}>warning</span><span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.8px', color: 'var(--red)' }}>Précautions &amp; Alertes</span></div>
             <textarea style={{ background: 'var(--red-lt)', border: '1.5px solid var(--red-bdr)', borderRadius: 10, padding: '8px 12px', fontSize: 14, width: '100%', resize: 'none' }} rows={1} placeholder="Allergies, contre-indications..." value={alertes} onChange={e => setAlertes(e.target.value)} />
           </div>
@@ -251,6 +253,7 @@ export default function LaboForm({ patient, prescripteur }: Props) {
 
       {showExamensPopup && (
         <LaboExamensPopup
+          urgence={urgence !== 'NORMAL'}
           isOpen={showExamensPopup}
           onClose={() => setShowExamensPopup(false)}
           onConfirm={handleExamensConfirm}
