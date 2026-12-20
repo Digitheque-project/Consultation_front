@@ -1,3 +1,4 @@
+import { jouerSonNotificationCommun } from './son-notification';
 export type SoundType =
   | 'arrival'             // Accueil confirme l'arrivée d'un patient
   | 'prescription-sent'   // Prescription envoyée avec succès
@@ -31,6 +32,12 @@ function tone(
 
 export function playSound(type: SoundType): void {
   if (typeof window === 'undefined') return;
+  // Sonnerie commune du CHU (20/12/2026) pour les notifications normales ; les urgences
+  // (URGENTE, STAT) gardent leur son propre.
+  if (type === 'arrival' || type === 'prescription-incoming') {
+    jouerSonNotificationCommun();
+    return;
+  }
   try {
     const Ctx =
       window.AudioContext ??
@@ -39,12 +46,6 @@ export function playSound(type: SoundType): void {
     const ctx = new Ctx();
 
     switch (type) {
-      // C5 → E5 → G5 : arpège ascendant chaleureux — "bienvenue"
-      case 'arrival':
-        tone(ctx, 523, 0.00, 0.30, 0.40);
-        tone(ctx, 659, 0.22, 0.30, 0.40);
-        tone(ctx, 784, 0.44, 0.45, 0.50);
-        break;
 
       // Double ping discret — confirmation d'envoi
       case 'prescription-sent':
@@ -52,11 +53,6 @@ export function playSound(type: SoundType): void {
         tone(ctx, 880, 0.22, 0.22, 0.22);
         break;
 
-      // Double bong — prescription reçue, urgence normale
-      case 'prescription-incoming':
-        tone(ctx, 440, 0.00, 0.35, 0.50);
-        tone(ctx, 440, 0.45, 0.35, 0.50);
-        break;
 
       // Triple bip aigu — urgence URGENTE (attire l'attention)
       case 'prescription-urgent':
