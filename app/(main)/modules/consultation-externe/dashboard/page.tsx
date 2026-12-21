@@ -103,7 +103,7 @@ export default function DashboardPage() {
 
     const ouverture = await ouvrirConsultation(c.id);
     if (!ouverture.ok) {
-      const reprise = proposerReprise(ouverture, 'dashboard');
+      const reprise = await proposerReprise(ouverture, 'dashboard');
       if (reprise) router.push(reprise);
       return;
     }

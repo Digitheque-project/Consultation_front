@@ -1,3 +1,4 @@
+import { alerteModale, confirmerModale } from "./boite-dialogue";
 import { consultationApi } from "@/lib/api/consultation";
 
 export type OuvertureResultat =
@@ -25,16 +26,29 @@ export async function ouvrirConsultation(id: string | number): Promise<Ouverture
 }
 
 /**
- * Message affiché quand une autre consultation est déjà en cours ; renvoie
- * l'adresse de celle-ci si le médecin choisit de la reprendre.
+ * Message affiché quand une autre consultation est déjà en cours, avec le nom
+ * du patient concerné ; renvoie l'adresse de celle-ci si le médecin choisit de
+ * la reprendre.
  */
-export function proposerReprise(resultat: Extract<OuvertureResultat, { ok: false }>, origin: string): string | null {
-  if (!resultat.consultationEnCoursId) {
-    window.alert(resultat.message);
+export async function proposerReprise(resultat: Extract<OuvertureResultat, { ok: false }>, origin: string): Promise<string | null> {
+  const id = resultat.consultationEnCoursId;
+  if (!id) {
+    await alerteModale(resultat.message);
     return null;
   }
-  const reprendre = window.confirm(`${resultat.message}\n\nReprendre la consultation en cours ?`);
+  // Nom indisponible : le message s'affiche quand même, sans lui.
+  const patient = (await consultationApi.getConsultationById(id).catch(() => null))?.patient;
+  const nom = patient?.displayName || [patient?.nom, patient?.prenom].filter(Boolean).join(" ");
+  const reprendre = await confirmerModale(
+    "Terminez cette consultation ou faites « Retour » avant d'en ouvrir une nouvelle.",
+    {
+      titre: "Une consultation est déjà en cours",
+      detail: nom ? `Patient : ${nom}` : null,
+      oui: "Reprendre la consultation",
+      non: "Fermer",
+    },
+  );
   return reprendre
-    ? `/modules/consultation-externe/traitement?id=${resultat.consultationEnCoursId}&origin=${origin}`
+    ? `/modules/consultation-externe/traitement?id=${id}&origin=${origin}`
     : null;
 }

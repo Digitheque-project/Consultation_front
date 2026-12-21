@@ -1,4 +1,5 @@
 "use client";
+import { alerteModale } from "../../../../lib/boite-dialogue";
 import { useState, useEffect } from "react";
 import ECGForm from "./ECGForm";
 import { updateEcgInterpretation } from "@/features/prescription/lib/api";
@@ -135,7 +136,7 @@ export default function EcgSection({
           : prev,
       );
     } catch {
-      alert("Erreur lors de l'enregistrement");
+      alerteModale("Erreur lors de l'enregistrement");
     } finally {
       setSaving(false);
     }

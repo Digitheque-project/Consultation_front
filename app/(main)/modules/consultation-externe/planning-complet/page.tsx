@@ -1,5 +1,6 @@
 "use client";
 
+import { alerteModale } from "../../../../../lib/boite-dialogue";
 import React, { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -353,7 +354,7 @@ export default function PlanningCompletPage() {
       });
 
       if (flatEntries.length === 0) {
-        alert('Aucun créneau planifié sur cette période — rien à exporter.');
+        alerteModale('Aucun créneau planifié sur cette période — rien à exporter.');
         return;
       }
 
@@ -466,7 +467,7 @@ export default function PlanningCompletPage() {
       doc.save(`planning-service_${dayStrs[0]}_au_${dayStrs[dayStrs.length - 1]}.pdf`);
     } catch (error) {
       console.error('Export PDF error:', error);
-      alert("Erreur lors de l'export PDF.");
+      alerteModale("Erreur lors de l'export PDF.");
     }
   };
 
@@ -705,7 +706,7 @@ export default function PlanningCompletPage() {
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : "Erreur lors de l'enregistrement du créneau";
       console.error('Planning error:', error);
-      alert(`Erreur : ${errorMsg}`);
+      alerteModale(`Erreur : ${errorMsg}`);
     }
   };
 
@@ -745,7 +746,7 @@ export default function PlanningCompletPage() {
   const handleStartPrescription = async (appointment: ConsultationApi) => {
     const ouverture = await ouvrirConsultation(appointment.id);
     if (!ouverture.ok) {
-      const reprise = proposerReprise(ouverture, 'planning-complet');
+      const reprise = await proposerReprise(ouverture, 'planning-complet');
       if (reprise) router.push(reprise);
       return;
     }

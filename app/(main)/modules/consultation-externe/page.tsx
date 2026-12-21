@@ -311,7 +311,7 @@ export default function ConsultationExternePage() {
   const handleStart = async (appt: Appointment) => {
     const ouverture = await ouvrirConsultation(appt.id);
     if (!ouverture.ok) {
-      const reprise = proposerReprise(ouverture, 'fil-de-travail');
+      const reprise = await proposerReprise(ouverture, 'fil-de-travail');
       if (reprise) router.push(reprise);
       return;
     }
