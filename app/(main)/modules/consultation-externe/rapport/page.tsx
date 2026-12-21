@@ -26,6 +26,7 @@ const COLONNES_RAPPORT = [
   { cle: 'controles', titre: 'Contrôles' },
   { cle: 'TERMINE', titre: 'Effectuées' },
   { cle: 'urgences', titre: 'Urgences' },
+  { cle: 'reportees', titre: 'Reportées' },
 ];
 
 /** Consultations du médecin connecté, archivées comprises. */
@@ -35,7 +36,8 @@ async function chargerRapport(dateFrom: string, dateTo: string) {
   return {
     faits: [...uniques.values()].map((c) => ({
       date: c.date,
-      cles: ['total', c.typeVisite?.toUpperCase() === 'CONTROLE' ? 'controles' : 'premieres', c.statut, c.urgence ? 'urgences' : ''],
+      // Une consultation reportée revient à sa nouvelle date : elle n'est pas comptée deux fois.
+      cles: c.statut === 'REPORTEE' ? ['reportees'] : ['total', c.typeVisite?.toUpperCase() === 'CONTROLE' ? 'controles' : 'premieres', c.statut, c.urgence ? 'urgences' : ''],
     })),
   };
 }
