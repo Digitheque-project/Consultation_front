@@ -20,6 +20,7 @@ export function ArchivePatient({
   consultationOuverte,
   tousMedecins = false,
   etapeMasquee,
+  seulParcours = false,
   messageVide = "Aucune prise en charge archivée.",
 }: {
   patientId: string;
@@ -29,6 +30,8 @@ export function ArchivePatient({
   tousMedecins?: boolean;
   /** Étape en cours de saisie : retirée de l'historique (elle est remplie à côté). */
   etapeMasquee?: number;
+  /** Seulement la prise en charge de `consultationOuverte`, sans en-tête (page d'archives). */
+  seulParcours?: boolean;
   messageVide?: string;
 }) {
   const [archive, setArchive] = useState<
@@ -74,7 +77,7 @@ export function ArchivePatient({
               controleManque: manques[manques.length - 1] ?? null,
             };
           })
-          .filter((p) => p.etapes.length > 0);
+          .filter((p) => p.etapes.length > 0 && (!seulParcours || p.etapes.some((e) => e.id === consultationOuverte)));
         const a = { ...reponse, parcours };
         setArchive(a);
         // Ouvert d'office : le parcours de la ligne cliquée, sinon le plus récent.
@@ -85,11 +88,29 @@ export function ArchivePatient({
     return () => {
       annule = true;
     };
-  }, [patientId, consultationOuverte, tousMedecins, etapeMasquee]);
+  }, [patientId, consultationOuverte, tousMedecins, etapeMasquee, seulParcours]);
 
   if (erreur) return <p className="rounded-2xl bg-red-50 p-4 text-[13px] text-red-700">Impossible de charger l&apos;archive de ce patient.</p>;
   if (!archive) return <p className="py-8 text-center text-[13px] text-slate-400">Chargement de l&apos;archive…</p>;
   if (!archive.parcours.length) return <p className="text-[13px] italic text-slate-400">{messageVide}</p>;
+
+  if (seulParcours) {
+    const p = archive.parcours[0];
+    return (
+      <div className="space-y-3">
+        {!p.termine && (
+          <p className={cn("rounded-xl px-3 py-2 text-[12px] font-semibold", !p.prochainControle && p.controleManque ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700")}>
+            {p.prochainControle
+              ? `En cours : prochain contrôle prévu le ${dateFr(p.prochainControle)}`
+              : p.controleManque
+                ? `Contrôle prévu le ${dateFr(p.controleManque)} : le patient n'est pas venu`
+                : "Prise en charge en cours"}
+          </p>
+        )}
+        <ParcoursArchive parcours={p} chuId={chuId} />
+      </div>
+    );
+  }
 
   const basculer = (i: number) =>
     setOuverts((o) => {
