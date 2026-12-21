@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { CalendarRange, TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAllConsultations } from '@/hooks/use-consultations';
+import RapportService from '@/components/RapportService';
+import { consultationApi } from '@/lib/api/consultation';
 import { useAuth } from '@/context/AuthContext';
 import { DonutChart, type DonutSegment } from '@/components/charts/DonutChart';
 
@@ -17,6 +19,26 @@ const today = formatDateKey(new Date());
 const subtractDays = (days: number) => formatDateKey(new Date(Date.now() - days * 24 * 60 * 60 * 1000));
 
 type Period = 'semaine' | 'mois' | 'annee' | 'custom';
+
+const COLONNES_RAPPORT = [
+  { cle: 'total', titre: 'Consultations' },
+  { cle: 'premieres', titre: 'Premières consultations' },
+  { cle: 'controles', titre: 'Contrôles' },
+  { cle: 'TERMINE', titre: 'Effectuées' },
+  { cle: 'urgences', titre: 'Urgences' },
+];
+
+/** Consultations du médecin connecté, archivées comprises. */
+async function chargerRapport(dateFrom: string, dateTo: string) {
+  const listes = await Promise.all([false, true].map((archived) => consultationApi.getAllConsultations({ dateFrom, dateTo, archived })));
+  const uniques = new Map(listes.flat().map((c) => [c.id, c]));
+  return {
+    faits: [...uniques.values()].map((c) => ({
+      date: c.date,
+      cles: ['total', c.typeVisite?.toUpperCase() === 'CONTROLE' ? 'controles' : 'premieres', c.statut, c.urgence ? 'urgences' : ''],
+    })),
+  };
+}
 
 function StatCard({ label, value, sub, accent }: { label: string; value: string | number; sub?: string; accent?: string }) {
   return (
@@ -124,6 +146,14 @@ export default function RapportPage() {
             </div>
           </div>
         </div>
+
+        <RapportService
+          service={doctorName ? `Consultation externe — ${doctorName}` : 'Consultation externe'}
+          colonnes={COLONNES_RAPPORT}
+          charger={chargerRapport}
+          signataire="Le médecin"
+          note="Vos propres consultations, comptées au jour de la consultation."
+        />
 
         {/* Period selector */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-[0px_4px_16px_rgba(17,17,26,0.04)] p-3 flex flex-wrap items-center gap-3">
