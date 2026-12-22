@@ -9,6 +9,7 @@ import { useBackendStatusStore } from "@/stores/backend-status-store";
 import { useAuth } from "@/context/AuthContext";
 import { NotificationPanel } from "@/components/notification-panel";
 import { usePhotoMoi } from "@/components/PhotoProfil";
+import { useLogoAuthentifie } from "@/lib/use-logo-authentifie";
 
 type HeaderProps = {
   onMenuClick?: () => void;
@@ -16,7 +17,7 @@ type HeaderProps = {
 
 export function Header({ onMenuClick }: HeaderProps) {
   const { config } = useUserConfig();
-  const { medecin } = useAuth();
+  const { medecin, token } = useAuth();
   const { notifications } = useDerivedNotifications();
   const backendStatus = useBackendStatusStore((state) => state.status);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -34,7 +35,9 @@ export function Header({ onMenuClick }: HeaderProps) {
     .map((m) => m[0]?.toUpperCase() ?? "")
     .join("");
   // Le logo du CHU vient du token (service-upload) : il peut changer, jamais figé en dur.
-  const chuLogoUrl = medecin?.chuLogoUrl;
+  // Le service des fichiers exige le jeton : image téléchargée puis adresse blob: locale
+  // (un simple <img src> recevait un 401 et s'affichait cassée).
+  const chuLogoUrl = useLogoAuthentifie(medecin?.chuLogoUrl, token);
 
   // Pas de "tout marquer lu" à la fermeture : une notification ne doit disparaître
   // que si la consultation est traitée (ouverte) ou explicitement écartée.
