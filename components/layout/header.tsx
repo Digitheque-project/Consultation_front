@@ -8,6 +8,7 @@ import { useDerivedNotifications } from "@/hooks/use-derived-notifications";
 import { useBackendStatusStore } from "@/stores/backend-status-store";
 import { useAuth } from "@/context/AuthContext";
 import { NotificationPanel } from "@/components/notification-panel";
+import { usePhotoMoi } from "@/components/PhotoProfil";
 
 type HeaderProps = {
   onMenuClick?: () => void;
@@ -24,7 +25,14 @@ export function Header({ onMenuClick }: HeaderProps) {
     ? `${medecin.prenom} ${medecin.nom}`
     : config?.doctorName;
   const speciality = medecin?.specialite ?? config?.speciality;
-  const avatarUrl = config?.avatarUrl;
+  // Vraie photo de l'agent (GET /users/moi/photo) ; à défaut, ses initiales.
+  const avatarUrl = usePhotoMoi();
+  const initiales = (doctorName || "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((m) => m[0]?.toUpperCase() ?? "")
+    .join("");
   // Le logo du CHU vient du token (service-upload) : il peut changer, jamais figé en dur.
   const chuLogoUrl = medecin?.chuLogoUrl;
 
@@ -104,8 +112,12 @@ export function Header({ onMenuClick }: HeaderProps) {
             </span>
           </div>
           <div className="relative w-8 h-8 sm:w-10 sm:h-10 flex-shrink-0">
-            <div className="w-full h-full bg-gray-200 rounded-full overflow-hidden border-2 border-[#CFE9EF]">
-              <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+            <div className="flex w-full h-full items-center justify-center bg-[#EAF3FA] rounded-full overflow-hidden border-2 border-[#CFE9EF]">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-[11px] sm:text-[12px] font-black text-[#006A8C]">{initiales || "?"}</span>
+              )}
             </div>
             <span
               title={backendStatus === "ready" ? "Serveur prêt" : "Connexion au serveur en cours..."}
